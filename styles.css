@@ -1,0 +1,334 @@
+/* =================== Variables CSS =================== */
+/* Definición de colores y sombras reutilizables en todo el sitio */
+:root{ 
+  --bg:#8b0a0a;          /* Color de fondo principal */
+  --fg:#ffffff;          /* Color principal de textos */
+  --muted:#ff8839;       /* Color para textos secundarios o menos importantes */
+  --accent:#ffefcb;      /* Color principal para botones u elementos destacados */
+  --accent-dark:#3dc7c2; /* Color secundario (no se usa mucho en tu CSS) */
+  --card:#ffffff;        /* Color de fondo de tarjetas o secciones */
+  --shadow:0 10px 30px rgba(185, 159, 127, 0.35); /* Sombra para cajas y tarjetas */
+}
+
+/* =================== Reseteo y base =================== */
+/* Se aplica a todos los elementos */
+*{box-sizing:border-box} /* Hace que padding y border no aumenten el ancho total de un elemento */
+
+/* Estilo base para toda la página */
+html,body{
+  margin:0;             /* Quita márgenes por defecto del navegador */
+  padding:0;            /* Quita padding por defecto */
+  background:var(--bg); /* Fondo principal de la página */
+  color:var(--fg);      /* Color principal del texto */
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', Arial, sans-serif; /* Fuentes para el texto */
+}
+
+/* =================== Imágenes =================== */
+img{
+  max-width:100%;       /* Evita que la imagen exceda el ancho del contenedor */
+  display:block;        /* Quita espacios blancos debajo de la imagen */
+  border-radius:12px;   /* Bordes redondeados */
+}
+
+/* =================== Títulos =================== */
+h1,h2,h3{
+  font-family:'Helvetica Neue',Arial,'Roboto'; /* Fuente elegante para títulos */
+  color:var(--fg);                        /* Color principal */
+  margin:0 0 10px;                        /* Márgenes inferiores */
+}
+
+/* =================== Párrafos =================== */
+p{
+  color:var(--muted); /* Color más tenue */
+  line-height:1.6;    /* Espaciado entre líneas */
+  margin:0 0 12px;    /* Margen inferior */
+}
+
+/* =================== Hero (Portada) =================== */
+.hero{
+  position:relative;         /* Para posicionar elementos dentro */
+  height:86vh;               /* Ocupa casi toda la pantalla */
+  display:grid;              
+  place-items:center;        /* Centra contenido horizontal y verticalmente */
+  overflow:hidden;           /* Evita que elementos desborden la sección */
+}
+
+.hero-img{
+  position:absolute;         /* Imagen de fondo */
+  inset:0;                   /* top,right,bottom,left=0 */
+  width:100%;
+  height:100%;
+  object-fit:cover;          /* Ajusta la imagen al contenedor sin deformarla */
+  filter:brightness(.7) saturate(1.1); /* Oscurece y mejora saturación */
+}
+
+.overlay{
+  position:absolute;         /* Capa encima de la imagen */
+  inset:0;
+  background:linear-gradient(to top, rgba(255, 255, 255, 0.9), rgba(241, 200, 119, 0.855)); /* Degradado */
+}
+
+.hero-content{
+  position:relative;         /* Sobre la imagen y overlay */
+  text-align:center;
+  padding:0 20px;
+  animation:fadeUp .8s ease-out forwards; /* Animación al aparecer */
+  opacity:0;                 /* Inicialmente invisible */
+}
+
+.hero h1{
+  font-size:56px;
+  letter-spacing:.5px;       /* Espacio entre letras */
+}
+
+.subtitle{
+  font-size:18px;
+  margin-top:6px;
+}
+
+/* =================== Countdown =================== */
+.countdown{
+  display:flex;
+  gap:20px;                   /* Espacio entre bloques */
+  justify-content:center;
+  margin:24px 0;
+}
+
+.countdown div{
+  background:rgb(255, 255, 255);  /* Fondo blanco */
+  padding:12px 16px;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+}
+
+.countdown span{
+  font-size:28px;
+  font-weight:600;
+  color:#2e5a86;           /* Color especial para números */
+  display:block;
+  text-shadow:0 2px 14px rgb(255, 255, 255);
+}
+
+.countdown small{
+  color:var(--muted);
+}
+
+/* =================== Botones =================== */
+.cta-group{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  margin-top:10px;
+}
+
+.btn{
+  display:inline-block;
+  padding:12px 18px;
+  border-radius:10px;
+  text-decoration:none;
+  color:#2e5a86;
+  background:rgb(255, 255, 255);
+  backdrop-filter:blur(6px);
+  transition:.2s;
+  box-shadow:var(--shadow);
+}
+
+.btn:hover{
+  transform:translateY(-1px);
+  opacity:.95;
+}
+
+.btn.primary{background:var(--accent)}
+.btn.small{padding:8px 12px;border-radius:8px}
+
+/* =================== Navegación sticky =================== */
+.sticky-nav{
+  position:sticky;
+  top:0;
+  background:rgba(10,10,10,.7);
+  backdrop-filter:blur(8px);
+  display:flex;
+  overflow:auto;
+  gap:14px;
+  padding:10px 16px;
+  z-index:9;
+  border-bottom:1px solid rgb(255, 255, 255);
+}
+
+.sticky-nav a{
+  color:#ddd;
+  text-decoration:none;
+  font-size:14px;
+  white-space:nowrap;
+}
+
+.sticky-nav a:hover{color:#2e5a86}
+
+/* =================== Secciones =================== */
+.section{
+  padding:60px 20px;
+  max-width:1100px;
+  margin:0 auto;
+}
+
+.with-image{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:28px;
+  align-items:center;
+}
+
+.with-image.reverse{
+  grid-template-columns:.9fr 1.1fr;
+}
+
+.section-image img{box-shadow:var(--shadow)}
+.section-content{animation:fadeUp .7s ease-out forwards;opacity:0}
+
+/* =================== Tarjetas =================== */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+  margin-top:18px;
+}
+
+.card{
+  background:var(--card);
+  padding:18px;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  border:1px solid rgb(255, 255, 255);
+}
+
+/* =================== Ubicación =================== */
+.grid-two{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.location-card{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow);border:1px solid rgb(255, 255, 255)}
+.map iframe{width:100%;height:260px;border:0;border-radius:10px}
+.actions{margin-top:10px}
+
+/* =================== Itinerario =================== */
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:14px}
+.timeline-item{background:var(--card);padding:14px;border-radius:12px;display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.06)}
+.timeline-item span{font-weight:600;color:#ffffff}
+
+/* =================== Animaciones visibilidad =================== */
+.hero-content.visible,
+.section-content.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* =================== Media queries =================== */
+@media (max-width:900px){
+  .with-image,.with-image.reverse{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .grid-two{grid-template-columns:1fr}
+  .timeline{grid-template-columns:repeat(2,1fr)}
+}
+
+@media (max-width:560px){
+  .timeline{grid-template-columns:1fr}
+}
+
+/* =================== Corazón animado =================== */
+.heart-container{text-align:center;margin-top:20px}
+.heart-button{
+  display:inline-block;
+  font-size:64px;               /* tamaño del corazón */
+  text-decoration:none;
+  color:#e63946;                /* rojo del corazón */
+  animation:pulse 1.5s infinite;
+  transition:transform 0.3s ease,color 0.3s ease;
+}
+
+.heart-button:hover{transform:scale(1.2);color:#ff6b6b}
+
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.2)}
+}
+
+/* =================== Corazón único SVG =================== */
+.heart-single{
+  width: 250px;        /* tamaño del corazón */
+  max-width: 90%;
+  margin: 0 auto;
+  display: block;
+  animation: heartbeat 1.3s ease-in-out infinite;
+}
+
+.heart-single svg{
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+}
+
+@keyframes heartbeat{
+  0%, 100% { transform: scale(1); }
+  14%, 28% { transform: scale(1.2); }
+  42%, 70% { transform: scale(1); }
+}
+
+/* =================== Titulos h4 =================== */
+h4{font-family:'fantasy',sans-serif}
+
+/* =================== Imagen responsiva de sección =================== */
+.section-image img {
+  width: 100%;          /* Ocupa todo el ancho de su contenedor */
+  max-width: 300px;     /* No se hace más grande que 400px */
+  height: auto;         /* Mantiene la proporción original */
+  display: block;       /* Quita espacios extra alrededor */
+  margin: 0 auto;       /* Centra la imagen horizontalmente */
+  border-radius: 12px;  /* Bordes redondeados */
+  box-shadow: var(--shadow); /* Sombra de la imagen */
+}
+
+/*================ Centrar todos los h3 =================== */
+.section-content h3 {
+  text-align: center;    /* Centra el texto */
+  margin: 0 auto;        /* Centra horizontalmente si es un bloque */
+  max-width: 800px;      /* Evita que se extienda demasiado en pantallas grandes */
+  line-height: 1.6;      /* Mejor lectura */
+  color: var(--fg);      /* Mantiene el color de letras principal */
+}
+/*===================== Nombre del Invitado ================*/
+#invitacion {
+  text-align: center; /* Centra todo el contenido */
+}
+
+#invitacion h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 32px;
+  color: var(--fg);
+  margin-bottom: 24px;
+}
+
+.invite-card {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.1); /* Fondo semi-transparente */
+  padding: 30px 50px;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.invite-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+}
+
+.invite-name {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #ffffff; /* Dorado elegante */
+  margin: 0;
+}

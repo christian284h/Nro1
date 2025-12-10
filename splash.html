@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Edwin & Juana — Bienvenida</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family: Inter, Roboto, Arial, sans-serif; -webkit-font-smoothing:antialiased}
+
+    /* Contenedor full-screen */
+    .splash {
+      position:relative;
+      width:100%;
+      height:100vh;
+      background-image: url('sobre.png'); /* reemplaza por tu imagen */
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      transition: opacity .6s ease, visibility .6s ease;
+      opacity:1;
+      visibility:visible;
+    }
+
+    /* Cuando agregamos .hidden se hace fade-out */
+    .splash.hidden { opacity: 0; visibility: hidden; }
+
+    /* Degradado sutil por encima para legibilidad */
+    .splash::before{
+      content:"";
+      position:absolute;inset:0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
+      pointer-events:none;
+    }
+
+    /* Hotspot centrado (círculo). */
+    .hotspot {
+      position:relative;
+      z-index:2;
+      width:150px;
+      height:150px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-decoration:none;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0), inset 0 0 0 4px rgba(253, 253, 253, 0);
+      transition: transform .28s ease, box-shadow .28s ease, opacity .28s ease;
+      backdrop-filter: blur(2px);
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+    }
+    .hotspot:active { transform: scale(.98); }
+
+    .hotspot .inner {
+      color: #fff;
+      font-weight:700;
+      font-size:14px;
+      text-align:center;
+      pointer-events:none;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0);
+    }
+
+    .enter-label {
+      position:absolute;
+      bottom:6%;
+      left:50%;
+      transform:translateX(-50%);
+      color: #fff;
+      font-size:16px;
+      letter-spacing:0.5px;
+      text-shadow:0 6px 20px rgb(255, 255, 255);
+      opacity:0.95;
+      user-select:none;
+    }
+
+    /* Full click alternative if wanted (commented in HTML) */
+    .full-click { position:absolute; inset:0; z-index:1; background:transparent; border:none; cursor:pointer; }
+
+    @media (max-width:480px){
+      .hotspot{ width:96px; height:96px }
+      .hotspot .inner{ font-size:13px }
+      .enter-label{ font-size:13px; bottom:5% }
+    }
+  </style>
+</head>
+<body>
+  <main class="splash" role="main" aria-label="Página de bienvenida" id="splashRoot">
+    <!-- Audio: el usuario toca el hotspot para iniciar la reproducción -->
+    <audio id="splashAudio" src="music.mp3" preload="auto" loop></audio>
+
+    <!-- Hotspot centrado que inicia la música y la transición -->
+    <button class="hotspot" id="enterBtn" aria-label="Entrar a la invitación (tocar)">
+      <span class="inner">Toca aquí<br>para entrar</span>
+    </button>
+
+    <div class="enter-label"></div>
+  </main>
+
+  <script>
+    (function(){
+      const btn = document.getElementById('enterBtn');
+      const splash = document.getElementById('splashRoot');
+      const audio = document.getElementById('splashAudio');
+
+      let timeUpdater = null;
+
+      function startUpdatingTime() {
+        // Guarda la posición actual cada 400ms para transferir a index
+        timeUpdater = setInterval(() => {
+          try {
+            sessionStorage.setItem('musicTime', String(audio.currentTime || 0));
+            sessionStorage.setItem('musicStarted', '1');
+          } catch (e) {
+            // sessionStorage puede fallar en algunos contextos; ignoramos
+          }
+        }, 400);
+      }
+
+      function stopUpdatingTime() {
+        if (timeUpdater) {
+          clearInterval(timeUpdater);
+          timeUpdater = null;
+        }
+      }
+
+      async function handleEnter() {
+        // 1) intenta reproducir audio (la interacción del usuario desbloquea autoplay en la mayoría de navegadores)
+        try {
+          await audio.play();
+        } catch (e) {
+          // no crítico; la interacción debería permitir reproducir
+        }
+
+        // marca inicial y empieza a guardar tiempo
+        try {
+          sessionStorage.setItem('musicStarted', '1');
+          sessionStorage.setItem('musicTime', String(audio.currentTime || 0));
+        } catch(e){}
+
+        startUpdatingTime();
+
+        // 2) animación fade-out
+        splash.classList.add('hidden');
+
+        // Espera al final de la transición para navegar
+        splash.addEventListener('transitionend', () => {
+          stopUpdatingTime();
+          // guardamos una última vez la posición
+          try { sessionStorage.setItem('musicTime', String(audio.currentTime || 0)); } catch(e){}
+          // Navega a la invitación
+          window.location.href = 'index.html';
+        }, { once: true });
+
+        // Fallback: si transitionend no dispara por alguna razón, fuerza navegación tras 800ms
+        setTimeout(() => {
+          if (!splash.classList.contains('hidden')) return;
+          stopUpdatingTime();
+          try { sessionStorage.setItem('musicTime', String(audio.currentTime || 0)); } catch(e){}
+          window.location.href = 'index.html';
+        }, 900);
+      }
+
+      btn.addEventListener('click', handleEnter, { passive: true });
+
+      // Mejora táctil: evita doble tap zoom (no cambia comportamiento)
+      btn.addEventListener('touchstart', () => {}, {passive:true});
+    })();
+  </script>
+</body>
+</html>
